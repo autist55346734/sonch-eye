@@ -1,0 +1,336 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>SONCH</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    touch-action: none;
+}
+canvas {
+    display: block;
+    width: 100vw;
+    height: 100dvh;
+}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<script>
+(() => {
+"use strict";
+
+const canvas = document.getElementById("scene");
+const ctx = canvas.getContext("2d", {alpha:false});
+
+const W = 720, H = 1280;
+const CX = W / 2, CY = H / 2;
+
+let t = 0;
+let last = 0;
+let gazeX = 0, gazeY = 0;
+let pointerX = CX, pointerY = CY;
+
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+
+let dpr = 1;
+
+function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = innerWidth * dpr;
+    canvas.height = innerHeight * dpr;
+}
+
+addEventListener("resize",resize);
+resize();
+
+function setPointer(clientX,clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const scale = Math.min(rect.width/W,rect.height/H);
+    const dw = W*scale, dh = H*scale;
+    const left = rect.left+(rect.width-dw)/2;
+    const top = rect.top+(rect.height-dh)/2;
+
+    pointerX = clamp((clientX-left)/scale,0,W);
+    pointerY = clamp((clientY-top)/scale,0,H);
+}
+
+addEventListener("pointermove",e => setPointer(e.clientX,e.clientY));
+addEventListener("pointerdown",e => setPointer(e.clientX,e.clientY));
+
+let seed = 45;
+
+function rand() {
+    seed = (seed*16807)%2147483647;
+    return (seed-1)/2147483646;
+}
+
+const fibers = Array.from({length:190},(_,i) => {
+    const a = Math.PI*2*i/190+(rand()-.5)*.05;
+    return {
+        a,
+        r1:34+Math.floor(rand()*12),
+        r2:65+Math.floor(rand()*20),
+        shade:105+Math.floor(rand()*86),
+        width:rand()<.72?1:2
+    };
+});
+
+seed = 18;
+
+const particles = Array.from({length:65},() => ({
+    x:Math.floor(rand()*W),
+    y:Math.floor(rand()*H),
+    speed:.15+rand()*.5,
+    r:rand()<.5?1:2
+}));
+
+function glow(x,y,radius,color,alpha) {
+    const g = ctx.createRadialGradient(x,y,0,x,y,radius);
+    g.addColorStop(0,`rgba(${color},${alpha})`);
+    g.addColorStop(1,`rgba(${color},0)`);
+
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x,y,radius,0,Math.PI*2);
+    ctx.fill();
+}
+
+function drawBackground(time) {
+    const phase = (time%7)/7;
+    const pulse = (1-Math.cos(phase*Math.PI*2))/2;
+
+    glow(245,520,520,"75,40,105",.12);
+    glow(600,760,480,"35,55,100",.10);
+    glow(360,1080,390,"90,35,65",.07);
+
+    ctx.font = "bold 38px Arial";
+    ctx.fillStyle = `rgba(95,90,110,${.017+pulse*.013})`;
+
+    [[35,165],[510,350],[45,900],[490,1080]]
+        .forEach(([x,y]) => ctx.fillText("сонч",x,y));
+
+    ctx.font = "bold 16px Arial";
+
+    for(let row=0,y=12;y<H;row++,y+=42) {
+        const offset = row%2?32:0;
+
+        for(let x=-25+offset;x<W;x+=64) {
+            const wave = Math.sin(x*.008+y*.004-time*.45);
+            const b = Math.floor(27+18*pulse+7*(wave+1));
+
+            ctx.fillStyle = `rgb(${b},${b},${b})`;
+            ctx.fillText("сонч",x,y+15);
+        }
+    }
+
+    ctx.strokeStyle = "rgba(135,120,160,.07)";
+    ctx.lineWidth = 1;
+
+    for(let i=0;i<5;i++) {
+        ctx.beginPath();
+        ctx.ellipse(CX,CY,310+i*24,170+i*17,0,0,Math.PI*2);
+        ctx.stroke();
+    }
+}
+
+function drawParticles(dt) {
+    for(const p of particles) {
+        p.y -= p.speed*15*dt;
+        p.x += Math.sin(p.y*.01)*2*dt;
+
+        if(p.y<0) {
+            p.y=H;
+            p.x=Math.random()*W;
+        }
+
+        ctx.fillStyle="rgba(180,185,195,.18)";
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+    }
+}
+
+function drawEyeWords() {
+    const rx=285, ry=164;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(CX,CY,rx,ry,0,0,Math.PI*2);
+    ctx.clip();
+
+    ctx.font="bold 14px Arial";
+    ctx.fillStyle="#fff";
+
+    const stepX=ctx.measureText("сонч").width+5;
+    const stepY=22;
+
+    let row=0;
+
+    for(let y=CY-ry;y<CY+ry;y+=stepY,row++) {
+        const offset=row%2?stepX/2:0;
+
+        for(let x=CX-rx;x<CX+rx;x+=stepX) {
+            ctx.fillText("сонч",x+offset,y+14);
+        }
+    }
+
+    ctx.restore();
+
+    ctx.save();
+    ctx.shadowColor="rgba(220,225,235,.22)";
+    ctx.shadowBlur=34;
+    ctx.strokeStyle="rgba(220,225,235,.10)";
+    ctx.lineWidth=8;
+
+    ctx.beginPath();
+    ctx.ellipse(CX,CY,rx+3,ry+3,0,0,Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+}
+
+function drawIris(x,y,time) {
+    glow(x,y,140,"180,185,200",.28);
+
+    ctx.fillStyle="#0d0e11";
+    ctx.beginPath(); ctx.arc(x,y,101,0,Math.PI*2); ctx.fill();
+
+    ctx.fillStyle="#3f4248";
+    ctx.beginPath(); ctx.arc(x,y,94,0,Math.PI*2); ctx.fill();
+
+    ctx.fillStyle="#707378";
+    ctx.beginPath(); ctx.arc(x,y,87,0,Math.PI*2); ctx.fill();
+
+    for(let r=84;r>=40;r--) {
+        const f=(84-r)/45;
+        const shade=Math.floor(83+76*f);
+
+        const color=r%9===0
+            ? `rgb(${shade+12},${shade-5},${shade-2})`
+            : `rgb(${shade},${shade-2},${shade+2})`;
+
+        ctx.strokeStyle=color;
+        ctx.lineWidth=1;
+        ctx.beginPath();
+        ctx.arc(x,y,r,0,Math.PI*2);
+        ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x,y,85,0,Math.PI*2);
+    ctx.clip();
+
+    for(const f of fibers) {
+        const flicker=Math.floor(8*Math.sin(time*1.4+f.a*8));
+        const c=clamp(f.shade+flicker,70,210);
+
+        const color=Math.floor(f.a*100)%13===0
+            ? `rgb(${c},${Math.max(0,c-34)},${Math.max(0,c-25)})`
+            : `rgb(${c},${c-3},${c+2})`;
+
+        ctx.strokeStyle=color;
+        ctx.lineWidth=f.width;
+        ctx.beginPath();
+
+        ctx.moveTo(
+            x+Math.cos(f.a)*f.r1,
+            y+Math.sin(f.a)*f.r1
+        );
+
+        ctx.lineTo(
+            x+Math.cos(f.a)*f.r2,
+            y+Math.sin(f.a)*f.r2
+        );
+
+        ctx.stroke();
+    }
+
+    ctx.restore();
+
+    ctx.strokeStyle="#afb2b6";
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.arc(x,y,42,0,Math.PI*2);
+    ctx.stroke();
+
+    ctx.fillStyle="#050507";
+    ctx.beginPath();
+    ctx.arc(x,y,39,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle="#000";
+    ctx.beginPath();
+    ctx.arc(x,y,32,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle="rgba(255,255,255,.37)";
+    ctx.beginPath();
+    ctx.arc(x-17,y-22,8,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle="rgba(255,255,255,.18)";
+    ctx.beginPath();
+    ctx.arc(x+19,y+15,4,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle="rgba(255,255,255,.08)";
+    ctx.beginPath();
+    ctx.arc(x-3,y-43,3,0,Math.PI*2);
+    ctx.fill();
+}
+
+function render(now) {
+    const dt=Math.min((now-last)/1000||0,.04);
+    last=now;
+    t+=dt;
+
+    const scale=Math.min(canvas.width/W,canvas.height/H);
+    const ox=(canvas.width-W*scale)/2;
+    const oy=(canvas.height-H*scale)/2;
+
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.fillStyle="#000";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.setTransform(scale,0,0,scale,ox,oy);
+
+    drawBackground(t);
+    drawParticles(dt);
+    drawEyeWords();
+
+    const targetX=clamp((pointerX-CX)*.27,-75,75);
+    const targetY=clamp((pointerY-CY)*.14,-28,28);
+
+    gazeX+=(targetX-gazeX)*.10;
+    gazeY+=(targetY-gazeY)*.10;
+
+    const breathe=Math.sin(t*1.1)*1.5;
+
+    drawIris(
+        Math.round(CX+gazeX),
+        Math.round(CY+gazeY+breathe),
+        t
+    );
+
+    ctx.fillStyle="rgba(0,0,0,.094)";
+    for(let y=0;y<H;y+=4) ctx.fillRect(0,y,W,1);
+
+    requestAnimationFrame(render);
+}
+
+requestAnimationFrame(render);
+
+})();
+</script>
+</body>
+</html>
