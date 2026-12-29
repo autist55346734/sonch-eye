@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -19,6 +19,68 @@ canvas {
     display: block;
     width: 100vw;
     height: 100dvh;
+}
+.nm-phallus::before {
+    box-shadow:
+        -13px 51px 0 -3px #b96845,
+         13px 51px 0 -3px #b96845;
+}
+.nm-target-word {
+    text-decoration: none !important;
+    border: none !important;
+}
+.nm-phallus::before {
+    box-shadow:
+        -13px 51px 0 -3px #b96845,
+         13px 51px 0 -3px #b96845;
+}
+.nm-target-word {
+    text-decoration: none !important;
+    border: none !important;
+}
+.nm-target,
+.nm-target:focus,
+.nm-target:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+.nm-target::before,
+.nm-target::after {
+    display: none !important;
+}
+.nm-phallus {
+    position:relative !important;
+    display:block !important;
+    width:48px !important;
+    height:100px !important;
+    background:none !important;
+    filter:drop-shadow(0 0 10px rgba(255,180,130,.5)) !important;
+}
+.nm-phallus::before {
+    content:"";
+    position:absolute;
+    left:12px;
+    top:0;
+    width:24px;
+    height:76px;
+    border:2px solid #743a27;
+    border-radius:13px 13px 9px 9px;
+    background:linear-gradient(90deg,#b96845,#f0b18a 50%,#a94e34);
+    box-shadow:none !important;
+}
+.nm-phallus::after {
+    content:"";
+    position:absolute;
+    left:3px;
+    bottom:0;
+    width:19px;
+    height:25px;
+    border:2px solid #743a27;
+    border-radius:50%;
+    background:linear-gradient(90deg,#b96845,#f0b18a 50%,#a94e34);
+    box-shadow:21px 0 0 -2px #d28b68,
+               21px 0 0 0 #743a27;
 }
 </style>
 </head>
@@ -117,7 +179,7 @@ function drawBackground(time) {
     ctx.fillStyle = `rgba(95,90,110,${.017+pulse*.013})`;
 
     [[35,165],[510,350],[45,900],[490,1080]]
-        .forEach(([x,y]) => ctx.fillText("сонч",x,y));
+        .forEach(([x,y]) => ctx.fillText("НАУМОВ",x,y));
 
     ctx.font = "bold 16px Arial";
 
@@ -129,7 +191,7 @@ function drawBackground(time) {
             const b = Math.floor(27+18*pulse+7*(wave+1));
 
             ctx.fillStyle = `rgb(${b},${b},${b})`;
-            ctx.fillText("сонч",x,y+15);
+            ctx.fillText("НАУМОВ",x,y+15);
         }
     }
 
@@ -171,7 +233,7 @@ function drawEyeWords() {
     ctx.font="bold 14px Arial";
     ctx.fillStyle="#fff";
 
-    const stepX=ctx.measureText("сонч").width+5;
+    const stepX=ctx.measureText("НАУМОВ").width+5;
     const stepY=22;
 
     let row=0;
@@ -180,7 +242,7 @@ function drawEyeWords() {
         const offset=row%2?stepX/2:0;
 
         for(let x=CX-rx;x<CX+rx;x+=stepX) {
-            ctx.fillText("сонч",x+offset,y+14);
+            ctx.fillText("НАУМОВ",x+offset,y+14);
         }
     }
 
@@ -332,5 +394,366 @@ requestAnimationFrame(render);
 
 })();
 </script>
+
+<!-- SONCH_NAUMOV_GAME_START -->
+<style>
+.nm-word-layer {
+    position:fixed;
+    inset:0;
+    z-index:9000;
+    pointer-events:none;
+    overflow:hidden;
+    opacity:.13;
+    mix-blend-mode:screen;
+}
+.nm-word {
+    position:absolute;
+    color:#aaa;
+    font-family:Arial,sans-serif;
+    font-weight:800;
+    white-space:nowrap;
+    user-select:none;
+}
+.nm-game-ui {
+    position:fixed;
+    inset:0;
+    z-index:10000;
+    pointer-events:none;
+    font-family:Arial,sans-serif;
+    color:white;
+}
+.nm-score {
+    position:absolute;
+    top:22px;
+    left:22px;
+    padding:12px 18px;
+    border:1px solid rgba(255,255,255,.3);
+    border-radius:14px;
+    background:rgba(0,0,0,.65);
+    font-size:19px;
+    font-weight:800;
+}
+.nm-hint {
+    position:absolute;
+    top:27px;
+    right:22px;
+    padding:10px 14px;
+    border-radius:12px;
+    background:rgba(0,0,0,.65);
+    color:#ddd;
+    font-size:12px;
+    text-align:right;
+}
+.nm-target {
+    position:fixed;
+    top:-150px;
+    width:100px;
+    height:135px;
+    background:transparent;
+    border:0;
+    cursor:pointer;
+    pointer-events:auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    animation:nm-fall 4.7s linear forwards;
+    z-index:10002;
+}
+.nm-phallus {
+    position:relative;
+    display:block;
+    width:48px;
+    height:82px;
+    background:
+        linear-gradient(90deg,#b96845,#f0b18a,#a94e34);
+    background-size:15px 24px,15px 24px;
+    background-position:0 56px,33px 56px;
+    background-repeat:no-repeat;
+    filter:drop-shadow(0 0 12px rgba(255,190,130,.8));
+}
+.nm-phallus::before {
+    content:"";
+    position:absolute;
+    left:12px;
+    top:17px;
+    width:24px;
+    height:62px;
+    border:2px solid #743a27;
+    border-radius:12px 12px 9px 9px;
+    background:linear-gradient(90deg,#b96845,#f0b18a 50%,#a94e34);
+}
+.nm-phallus::after {
+    content:"";
+    position:absolute;
+    left:7px;
+    top:2px;
+    width:34px;
+    height:25px;
+    border:2px solid #743a27;
+    border-radius:50% 50% 42% 42%;
+    background:linear-gradient(90deg,#b96845,#f0b18a 50%,#a94e34);
+}
+.nm-target-word {
+    color:white;
+    font-size:12px;
+    font-weight:1000;
+    text-shadow:0 0 7px black,0 0 12px white;
+}
+@keyframes nm-fall {
+    from {transform:translateY(0) rotate(-12deg);}
+    to {transform:translateY(calc(100vh + 180px)) rotate(18deg);}
+}
+.nm-beam {
+    position:fixed;
+    height:5px;
+    background:white;
+    border-radius:20px;
+    transform-origin:0 50%;
+    z-index:10005;
+    pointer-events:none;
+    box-shadow:0 0 9px white,0 0 24px white;
+    transition:transform .22s ease-out,opacity .2s ease-out;
+}
+.nm-burst {
+    position:fixed;
+    width:25px;
+    height:25px;
+    border:3px solid white;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:10006;
+    animation:nm-burst .35s ease-out forwards;
+}
+@keyframes nm-burst {
+    to {transform:scale(3);opacity:0;}
+}
+.nm-final {
+    position:fixed;
+    inset:0;
+    z-index:10010;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    background:rgba(0,0,0,.93);
+    color:white;
+    text-align:center;
+    padding:25px;
+    font-family:Arial,sans-serif;
+}
+.nm-final-message {
+    max-width:700px;
+    font-size:clamp(25px,5vw,48px);
+    font-weight:900;
+    line-height:1.35;
+    text-shadow:0 0 20px white;
+}
+.nm-restart {
+    margin-top:28px;
+    padding:13px 25px;
+    border:1px solid white;
+    border-radius:12px;
+    background:white;
+    color:black;
+    font-size:16px;
+    font-weight:800;
+    cursor:pointer;
+    pointer-events:auto;
+}
+.nm-phallus::before {
+    box-shadow:
+        -13px 51px 0 -3px #b96845,
+         13px 51px 0 -3px #b96845;
+}
+.nm-target-word {
+    text-decoration: none !important;
+    border: none !important;
+}
+.nm-phallus::before {
+    box-shadow:
+        -13px 51px 0 -3px #b96845,
+         13px 51px 0 -3px #b96845;
+}
+.nm-target-word {
+    text-decoration: none !important;
+    border: none !important;
+}
+.nm-target,
+.nm-target:focus,
+.nm-target:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+.nm-target::before,
+.nm-target::after {
+    display: none !important;
+}
+.nm-phallus {
+    position:relative !important;
+    display:block !important;
+    width:48px !important;
+    height:100px !important;
+    background:none !important;
+    filter:drop-shadow(0 0 10px rgba(255,180,130,.5)) !important;
+}
+.nm-phallus::before {
+    content:"";
+    position:absolute;
+    left:12px;
+    top:0;
+    width:24px;
+    height:76px;
+    border:2px solid #743a27;
+    border-radius:13px 13px 9px 9px;
+    background:linear-gradient(90deg,#b96845,#f0b18a 50%,#a94e34);
+    box-shadow:none !important;
+}
+.nm-phallus::after {
+    content:"";
+    position:absolute;
+    left:3px;
+    bottom:0;
+    width:19px;
+    height:25px;
+    border:2px solid #743a27;
+    border-radius:50%;
+    background:linear-gradient(90deg,#b96845,#f0b18a 50%,#a94e34);
+    box-shadow:21px 0 0 -2px #d28b68,
+               21px 0 0 0 #743a27;
+}
+</style>
+
+<div class="nm-word-layer" id="nmWords"></div>
+
+<div class="nm-game-ui" id="nmGame">
+    <div class="nm-score" id="nmScore">ОЧКИ: 0 / 100</div>
+    <div class="nm-hint">ЖМИ НА ЦЕЛЬ<br>ПОПАДАНИЕ = +10</div>
+</div>
+
+<div class="nm-final" id="nmFinal">
+    <div class="nm-final-message">с новыи годом какашка дура ч теб любл забери хуйню</div>
+</div>
+
+<script>
+(() => {
+    const game = document.getElementById("nmGame");
+    const wordLayer = document.getElementById("nmWords");
+    const scoreLabel = document.getElementById("nmScore");
+    const finalScreen = document.getElementById("nmFinal");
+    
+
+    let score = 0;
+    let finished = false;
+    let spawnTimer = null;
+
+    function makeWords() {
+        wordLayer.innerHTML = "";
+        for (let i = 0; i < 42; i++) {
+            const word = document.createElement("span");
+            word.className = "nm-word";
+            word.textContent = "НАУМОВ";
+            word.style.left = Math.random() * 100 + "vw";
+            word.style.top = Math.random() * 100 + "vh";
+            word.style.fontSize = (14 + Math.random() * 20) + "px";
+            word.style.transform = "rotate(" + (Math.random() * 35 - 17) + "deg)";
+            wordLayer.appendChild(word);
+        }
+    }
+
+    function shoot(target) {
+        const rect = target.getBoundingClientRect();
+        const x1 = window.innerWidth / 2;
+        const y1 = window.innerHeight / 2;
+        const x2 = rect.left + rect.width / 2;
+        const y2 = rect.top + rect.height / 2;
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const length = Math.sqrt(dx * dx + dy * dy);
+        const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+
+        const beam = document.createElement("div");
+        beam.className = "nm-beam";
+        beam.style.left = x1 + "px";
+        beam.style.top = y1 + "px";
+        beam.style.width = length + "px";
+        beam.style.transform = "rotate(" + angle + "deg) scaleX(0)";
+        document.body.appendChild(beam);
+
+        requestAnimationFrame(() => {
+            beam.style.transform = "rotate(" + angle + "deg) scaleX(1)";
+        });
+
+        setTimeout(() => {
+            beam.style.opacity = "0";
+            setTimeout(() => beam.remove(), 220);
+        }, 230);
+
+        const burst = document.createElement("div");
+        burst.className = "nm-burst";
+        burst.style.left = (x2 - 12) + "px";
+        burst.style.top = (y2 - 12) + "px";
+        document.body.appendChild(burst);
+        setTimeout(() => burst.remove(), 400);
+    }
+
+    function finishGame() {
+        finished = true;
+        clearInterval(spawnTimer);
+        document.querySelectorAll(".nm-target").forEach(el => el.remove());
+        finalScreen.style.display = "flex";
+    }
+
+    function spawnTarget() {
+        if (finished) return;
+
+        const target = document.createElement("button");
+        target.className = "nm-target";
+        target.setAttribute("aria-label", "НАУМОВ");
+        target.innerHTML =
+            '<span class="nm-phallus"></span>' +
+            '<span class="nm-target-word">НАУМОВ</span>';
+
+        target.style.left = (8 + Math.random() * 82) + "vw";
+
+        target.addEventListener("click", () => {
+            if (finished || target.dataset.hit) return;
+            target.dataset.hit = "1";
+
+            shoot(target);
+            target.remove();
+
+            score += 10;
+            scoreLabel.textContent = "ОЧКИ: " + score + " / 100";
+
+            if (score >= 100) finishGame();
+        });
+
+        game.appendChild(target);
+        setTimeout(() => target.remove(), 4900);
+    }
+
+    function startGame() {
+        score = 0;
+        finished = false;
+        scoreLabel.textContent = "ОЧКИ: 0 / 100";
+        finalScreen.style.display = "none";
+
+        document.querySelectorAll(".nm-target").forEach(el => el.remove());
+
+        clearInterval(spawnTimer);
+        spawnTarget();
+        spawnTimer = setInterval(spawnTarget, 5000);
+    }
+
+    
+
+    makeWords();
+    startGame();
+})();
+</script>
+<!-- SONCH_NAUMOV_GAME_END -->
 </body>
 </html>
